@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nishanth S | Portfolio</title>
+<meta name="description" content="Nishanth S - script writer, lyricist, painter and artist from Hassan.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--head:#f06a6a;--text:#3b3b3b;--muted:#5a5a5a;--line:#f1e3e3;--soft:#fff5f5;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+h1,h2,h3,.logo{font-family:'Lemon Milk','Montserrat','Arial Black',sans-serif;color:var(--head);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;flex-wrap:wrap;gap:8px}
+.logo{font-size:16px}
+nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-size:14px}
+nav a:hover{color:var(--head)}
+.hero{padding:46px 0 26px}
+h1{font-size:clamp(32px,9vw,58px);line-height:1.1;margin:0 0 12px}
+.type{color:var(--muted);font-size:18px;min-height:30px;margin:0}
+.type b{color:var(--head);font-weight:600}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--head);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:600;font-size:15px;transition:.25s;display:inline-block}
+.btn:hover{transform:translateY(-3px)}
+.p{background:var(--head);color:#fff;box-shadow:0 8px 20px rgba(240,106,106,.3)}
+.s{border:1px solid var(--head);color:var(--head);background:#fff}
+section{padding:28px 0}
+h2{font-size:22px;margin:0 0 16px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.box{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:14px 18px;transition:.25s}
+.box:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(240,106,106,.15)}
+.box small{display:block;color:var(--head);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.box span{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;transition:.25s;background:#fff}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(240,106,106,.18)}
+.card .ico{font-size:34px}
+.card h3{font-size:14px;margin:8px 0 0}
+.card p{font-size:13px;color:var(--muted);margin:6px 0 0}
+.tg{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:22px}
+.tg .ico{font-size:42px}
+.tg h3{margin:0;font-size:18px}
+.tg p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.tg .btn{margin-left:auto}
+.quote{border-left:4px solid var(--head);padding:6px 18px;font-size:18px;font-style:italic;color:var(--muted)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.show{opacity:1;transform:none}
+#top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:var(--head);color:#fff;font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 6px 16px rgba(240,106,106,.4)}
+#top.on{opacity:1;pointer-events:auto}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 26px;border-top:1px solid var(--line);margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><div class="logo">Nishanth S</div><div><a href="#about">About</a><a href="#interests">Interests</a><a href="#channel">Channel</a><a href="#contact">Contact</a></div></nav>
+
+<header class="hero">
+<h1>Hi, I’m Nishanth S</h1>
+<p class="type">I am a <b id="word"></b><span class="cursor"></span></p>
+<p style="color:var(--muted);max-width:540px;margin-top:10px">A Computer Science student from Hassan who loves stories, songs and colors.</p>
+<div class="btns"><a class="btn p" href="https://t.me/Nishhflix" target="_blank" rel="noopener">✈️ Join my Telegram</a><a class="btn s" href="https://www.instagram.com/thiz_iz_suryaa" target="_blank" rel="noopener">📸 Instagram</a></div>
+</header>
+
+<section id="about" class="reveal">
+<h2>About Me</h2>
+<div class="info">
+<div class="box"><small>Name</small><span>Nishanth S</span></div>
+<div class="box"><small>From</small><span>Hassan</span></div>
+<div class="box"><small>Born</small><span>March 5, 2008</span></div>
+<div class="box"><small>Studying</small><span>Computer Science</span></div>
+</div>
+</section>
+
+<section id="interests" class="reveal">
+<h2>My Interests</h2>
+<div class="grid">
+<div class="card"><div class="ico">🎬</div><h3>Script Writing</h3><p>Turning ideas into stories</p></div>
+<div class="card"><div class="ico">🎵</div><h3>Lyrics Writing</h3><p>Words that fit a melody</p></div>
+<div class="card"><div class="ico">🎨</div><h3>Painting</h3><p>Colors with feelings</p></div>
+<div class="card"><div class="ico">✏️</div><h3>Drawing</h3><p>Sketches from imagination</p></div>
+</div>
+</section>
+
+<section class="reveal">
+<h2>My Words</h2>
+<p class="quote">My slippers may be small, but the ground I step on is big.</p>
+</section>
+
+<section id="channel" class="reveal">
+<h2>My Channel</h2>
+<div class="tg">
+<div class="ico">✈️</div>
+<div><h3>Nishhflix</h3><p>Join my Telegram channel for updates and fun content.</p></div>
+<a class="btn p" href="https://t.me/Nishhflix" target="_blank" rel="noopener">Join Now</a>
+</div>
+</section>
+
+<section id="contact" class="reveal">
+<h2>Contact</h2>
+<p style="color:var(--muted);margin-top:0">Want to talk or work together? Message me on Telegram or Instagram.</p>
+<div class="btns"><a class="btn p" href="https://t.me/Nishhflix" target="_blank" rel="noopener">✈️ Telegram</a><a class="btn s" href="https://www.instagram.com/thiz_iz_suryaa" target="_blank" rel="noopener">📸 Instagram</a></div>
+</section>
+
+<footer>© 2026 Nishanth S. Made with ❤️ in Hassan</footer>
+</div>
+<button id="top" aria-label="Back to top">↑</button>
+<script>
+var words=["Script Writer","Lyricist","Painter","Artist","Student"],wi=0,ci=0,del=false,el=document.getElementById('word');
+function tick(){var w=words[wi];el.textContent=w.slice(0,ci);
+if(!del&&ci<w.length){ci++;setTimeout(tick,110)}
+else if(!del){del=true;setTimeout(tick,1200)}
+else if(ci>0){ci--;setTimeout(tick,60)}
+else{del=false;wi=(wi+1)%words.length;setTimeout(tick,300)}}
+tick();
+var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting)x.target.classList.add('show')})},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(function(s){io.observe(s)});
+var tb=document.getElementById('top');
+window.addEventListener('scroll',function(){tb.classList.toggle('on',window.scrollY>300)});
+tb.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
+</script>
+</body>
+</html>
