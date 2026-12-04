@@ -85,6 +85,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 26px;b
 .u{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;cursor:pointer}
 .u b{color:var(--head)}.u small{display:block;color:var(--muted)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--head);margin-left:6px}
+.b img{max-width:100%;border-radius:10px;display:block;margin-bottom:4px;cursor:pointer}
+.b a{color:inherit;font-weight:600;word-break:break-all}
+.crow .at{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:18px;cursor:pointer;flex:none}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
+.lb img{max-width:100%;max-height:100%;border-radius:8px}
 .hide{display:none!important}
 </style>
 </head>
@@ -260,23 +265,54 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
       catch(e){lm('Login failed: '+(e.code||e.message))}
     };
   }
+  const MAXF=650*1024;
+  const KB=n=>n<1024*1024?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
+  function zoom(src){const o=document.createElement('div'),i=document.createElement('img');o.className='lb';i.src=src;o.appendChild(i);o.onclick=()=>o.remove();document.body.appendChild(o)}
   function draw(el,snap,mine){
     el.innerHTML='';
     snap.forEach(x=>{const m=x.data(),d=document.createElement('div'),s=document.createElement('small');
-      d.className='b '+(m.from===mine?'me':'th');d.textContent=m.text;
+      d.className='b '+(m.from===mine?'me':'th');
+      if(m.type==='image'&&m.data){const i=document.createElement('img');i.src=m.data;i.onclick=()=>zoom(m.data);d.appendChild(i)}
+      else if(m.type==='file'&&m.data){const a=document.createElement('a');a.href=m.data;a.download=m.name||'file';a.textContent='📎 '+(m.name||'file')+(m.size?' ('+KB(m.size)+')':'');d.appendChild(a)}
+      if(m.text){const t=document.createElement('div');t.textContent=m.text;d.appendChild(t)}
       s.textContent=m.createdAt?TT(m.createdAt):'sending...';d.appendChild(s);el.appendChild(d)});
     el.scrollTop=el.scrollHeight;
   }
-  async function send(uid,from,text){
-    await addDoc(collection(db,'chats',uid,'messages'),{from,text,createdAt:serverTimestamp()});
-    await updateDoc(doc(db,'users',uid),{lastText:text.slice(0,60),lastMsgAt:serverTimestamp(),unread:from==='user'});
+  async function send(uid,from,text,ex){
+    ex=ex||{};
+    await addDoc(collection(db,'chats',uid,'messages'),{from,text,createdAt:serverTimestamp(),...ex});
+    const last=text||(ex.type==='image'?'📷 Photo':'📎 '+(ex.name||'File'));
+    await updateDoc(doc(db,'users',uid),{lastText:last.slice(0,60),lastMsgAt:serverTimestamp(),unread:from==='user'});
   }
+  function shrink(f){return new Promise((ok,no)=>{
+    const u=URL.createObjectURL(f),im=new Image();
+    im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};
+    im.onload=()=>{URL.revokeObjectURL(u);
+      const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+      let q=.7,d=c.toDataURL('image/jpeg',q);
+      while(d.length>MAXF*1.3&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
+      d.length>MAXF*1.3?no(new Error('big')):ok(d)};
+    im.src=u})}
+  function readFile(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
   function thread(uid,mine,top){
     stop();
-    cb.innerHTML=H+top+'<div class="cmsgs" id="ms"></div><div class="crow"><input id="mt" maxlength="500" placeholder="Type a message...">'+B('sd','Send')+'</div><div class="msg" id="lm"></div>';
+    cb.innerHTML=H+top+'<div class="cmsgs" id="ms"></div><div class="crow"><button class="at" id="at" title="Attach">📎</button><input id="fi" type="file" style="display:none"><input id="mt" maxlength="500" placeholder="Type a message...">'+B('sd','Send')+'</div><div class="msg" id="lm"></div>';
     const go=async()=>{const t=$('mt').value.trim();if(!t)return;$('mt').value='';
       try{await send(uid,mine,t)}catch(e){lm('Could not send.')}};
     $('sd').onclick=go;$('mt').onkeydown=e=>{if(e.key==='Enter')go()};
+    $('at').onclick=()=>$('fi').click();
+    $('fi').onchange=async()=>{
+      const f=$('fi').files[0];$('fi').value='';if(!f)return;
+      try{
+        lm('Sending...');
+        if(f.type.startsWith('image/')){await send(uid,mine,'',{type:'image',data:await shrink(f),name:f.name})}
+        else{if(f.size>MAXF){lm('File too large (max 650 KB).');return}
+          await send(uid,mine,'',{type:'file',data:await readFile(f),name:f.name.slice(0,80),size:f.size})}
+        lm('')}
+      catch(e){lm(e.message==='big'?'Photo too large.':'Could not send this file.')}
+    };
     uM=onSnapshot(query(collection(db,'chats',uid,'messages'),orderBy('createdAt')),s=>draw($('ms'),s,mine));
   }
   function userView(u,name){
