@@ -71,6 +71,20 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 26px;b
 .c .n{font-weight:600;color:var(--head)}
 .c .t{font-size:12px;color:var(--muted);margin-left:8px}
 .c p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.chat{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:16px;margin-top:18px}
+.chat h3{margin:0 0 10px;font-size:15px}
+.chat input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;color:var(--text);background:#fff;outline:none;margin-bottom:10px}
+.chat input:focus{border-color:var(--head)}
+.chat .btn{border:0;cursor:pointer;font-family:inherit}
+.cmsgs{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.b{max-width:80%;padding:8px 12px;border-radius:14px;font-size:14px;word-break:break-word;white-space:pre-wrap}
+.b.me{align-self:flex-end;background:var(--head);color:#fff}
+.b.th{align-self:flex-start;background:var(--soft);border:1px solid var(--line)}
+.b small{display:block;font-size:10px;opacity:.7}
+.crow{display:flex;gap:8px}.crow input{margin:0}.crow .btn{flex:none;padding:10px 18px}
+.u{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;cursor:pointer}
+.u b{color:var(--head)}.u small{display:block;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--head);margin-left:6px}
 .hide{display:none!important}
 </style>
 </head>
@@ -121,9 +135,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 26px;b
 </section>
 
 <section id="contact" class="reveal">
-<h2>Contact</h2>
+<h2>Contact with Builder</h2>
 <p style="color:var(--muted);margin-top:0">Want to talk or work together? Message me on Telegram or Instagram.</p>
 <div class="btns"><a class="btn p" href="https://t.me/Nishhflix" target="_blank" rel="noopener">✈️ Telegram</a><a class="btn s" href="https://www.instagram.com/thiz_iz_suryaa" target="_blank" rel="noopener">📸 Instagram</a></div>
+<div class="chat" id="chatBox"><p style="color:var(--muted);margin:0">Loading chat...</p></div>
 </section>
 
 <section id="comments" class="reveal">
@@ -158,7 +173,8 @@ tb.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,doc,setDoc,updateDoc,increment,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,getDoc,doc,setDoc,updateDoc,increment,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyCqmmkFLoiklxYxWyDn7AON_ozQL-OTrMo",
@@ -175,7 +191,7 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
   $('clist').innerHTML='<p style="color:var(--muted)">Comments will be live very soon.</p>';
   $('cform').classList.add('hide');
 } else {
-  const db=getFirestore(initializeApp(firebaseConfig));
+  const app=initializeApp(firebaseConfig),db=getFirestore(app);
   const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
   async function bump(path){
@@ -240,6 +256,90 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
       const p=document.createElement('p');p.textContent=c.text;
       el.append(n,t,p);box.appendChild(el);
     });
+  });
+
+  /* ===== Contact with Builder: one phone-OTP login for users and owner ===== */
+  const OWNER="+91XXXXXXXXXX"; // <-- put YOUR phone number here (same number in Firestore rules)
+  const auth=getAuth(app),cb=$('chatBox');
+  let rv=null,conf=null,uM=null,uL=null;
+  const stop=()=>{if(uM){uM();uM=null}if(uL){uL();uL=null}};
+  const TT=t=>t.toDate().toLocaleString([], {dateStyle:'short',timeStyle:'short'});
+  const H='<h3>💬 Chat with Builder</h3>';
+  const B=(id,t)=>'<button class="btn p" id="'+id+'">'+t+'</button>';
+  const lm=t=>{const e=$('lm');if(e)e.textContent=t};
+  function mkRv(){try{rv&&rv.clear()}catch(_){}$('rc').innerHTML='';rv=new RecaptchaVerifier(auth,$('rc'),{size:'invisible'})}
+  function loginView(){
+    cb.innerHTML=H+'<p style="color:var(--muted);font-size:14px;margin:0 0 10px">Login once with your mobile number, then chat with me anytime.</p><div id="s1"><input id="ph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">'+B('so','Send OTP')+'</div><div id="s2" class="hide"><input id="otp" inputmode="numeric" maxlength="6" placeholder="Enter OTP">'+B('vo','Verify &amp; Login')+'</div><div class="msg" id="lm"></div><div id="rc"></div>';
+    mkRv();
+    $('so').onclick=async()=>{
+      const n=$('ph').value.replace(/\D/g,'');
+      if(n.length!==10){lm('Enter a valid 10-digit number.');return}
+      lm('Sending OTP...');
+      try{conf=await signInWithPhoneNumber(auth,'+91'+n,rv);$('s1').classList.add('hide');$('s2').classList.remove('hide');lm('OTP sent ✔')}
+      catch(e){lm('Could not send OTP. Try again.');mkRv()}
+    };
+    $('vo').onclick=async()=>{
+      try{lm('Verifying...');await conf.confirm($('otp').value.trim())}
+      catch(e){lm('Wrong OTP, try again.')}
+    };
+  }
+  function nameView(u){
+    cb.innerHTML=H+'<p style="color:var(--muted);font-size:14px;margin:0 0 10px">Last step: set your name.</p><input id="nm" maxlength="30" placeholder="Your name">'+B('sn','Start Chat')+'<div class="msg" id="lm"></div>';
+    $('sn').onclick=async()=>{
+      const name=$('nm').value.trim();if(!name){lm('Please enter your name.');return}
+      try{await setDoc(doc(db,'users',u.uid),{name:name.slice(0,30),phone:u.phoneNumber,lastText:'',lastMsgAt:serverTimestamp(),unread:false});userView(u,name)}
+      catch(e){lm('Could not save. Try again.')}
+    };
+  }
+  function draw(el,snap,mine){
+    el.innerHTML='';
+    snap.forEach(x=>{const m=x.data(),d=document.createElement('div'),s=document.createElement('small');
+      d.className='b '+(m.from===mine?'me':'th');d.textContent=m.text;
+      s.textContent=m.createdAt?TT(m.createdAt):'sending...';d.appendChild(s);el.appendChild(d)});
+    el.scrollTop=el.scrollHeight;
+  }
+  async function send(uid,from,text){
+    await addDoc(collection(db,'chats',uid,'messages'),{from,text,createdAt:serverTimestamp()});
+    await updateDoc(doc(db,'users',uid),{lastText:text.slice(0,60),lastMsgAt:serverTimestamp(),unread:from==='user'});
+  }
+  function thread(uid,mine,top){
+    stop();
+    cb.innerHTML=H+top+'<div class="cmsgs" id="ms"></div><div class="crow"><input id="mt" maxlength="500" placeholder="Type a message...">'+B('sd','Send')+'</div><div class="msg" id="lm"></div>';
+    const go=async()=>{const t=$('mt').value.trim();if(!t)return;$('mt').value='';
+      try{await send(uid,mine,t)}catch(e){lm('Could not send.')}};
+    $('sd').onclick=go;$('mt').onkeydown=e=>{if(e.key==='Enter')go()};
+    uM=onSnapshot(query(collection(db,'chats',uid,'messages'),orderBy('createdAt')),s=>draw($('ms'),s,mine));
+  }
+  function userView(u,name){
+    thread(u.uid,'user','<div class="who">Chatting as <b></b><a id="lo">Logout</a></div>');
+    cb.querySelector('.who b').textContent=name;$('lo').onclick=()=>signOut(auth);
+  }
+  function ownerView(){
+    stop();
+    cb.innerHTML=H+'<div class="who">Owner mode<a id="lo">Logout</a></div><div id="ul" style="margin-top:10px"><p style="color:var(--muted)">No chats yet.</p></div>';
+    $('lo').onclick=()=>signOut(auth);
+    uL=onSnapshot(query(collection(db,'users'),orderBy('lastMsgAt','desc'),limit(50)),snap=>{
+      const box=$('ul');if(!box)return;box.innerHTML='';
+      if(snap.empty){box.innerHTML='<p style="color:var(--muted)">No chats yet.</p>';return}
+      snap.forEach(x=>{const d=x.data(),e=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
+        e.className='u';b.textContent=d.name;e.appendChild(b);
+        if(d.unread){const o=document.createElement('span');o.className='dot';e.appendChild(o)}
+        sm.textContent=(d.phone||'')+(d.lastText?' · '+d.lastText:' · no messages yet');e.appendChild(sm);
+        e.onclick=()=>{
+          thread(x.id,'owner','<div class="who"><a id="bk" style="margin:0 12px 0 0">← Back</a>Chat with <b></b></div>');
+          cb.querySelector('.who b').textContent=d.name;$('bk').onclick=ownerView;
+          updateDoc(doc(db,'users',x.id),{unread:false}).catch(()=>{});
+        };
+        box.appendChild(e)});
+    });
+  }
+  onAuthStateChanged(auth,async u=>{
+    stop();
+    if(!u){loginView();return}
+    if(u.phoneNumber===OWNER){ownerView();return}
+    try{const s=await getDoc(doc(db,'users',u.uid));
+      if(s.exists()&&s.data().name)userView(u,s.data().name);else nameView(u)}
+    catch(e){nameView(u)}
   });
 }
 </script>
