@@ -276,11 +276,11 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
       if(n.length!==10){lm('Enter a valid 10-digit number.');return}
       lm('Sending OTP...');
       try{conf=await signInWithPhoneNumber(auth,'+91'+n,rv);$('s1').classList.add('hide');$('s2').classList.remove('hide');lm('OTP sent ✔')}
-      catch(e){lm('Could not send OTP. Try again.');mkRv()}
+      catch(e){lm('Could not send OTP: '+(e.code||e.message));mkRv()}
     };
     $('vo').onclick=async()=>{
       try{lm('Verifying...');await conf.confirm($('otp').value.trim())}
-      catch(e){lm('Wrong OTP, try again.')}
+      catch(e){lm('Login failed: '+(e.code||e.message))}
     };
   }
   function nameView(u){
