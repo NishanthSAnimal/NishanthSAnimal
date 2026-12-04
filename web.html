@@ -173,7 +173,7 @@ tb.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,getDoc,doc,setDoc,updateDoc,increment,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
@@ -258,37 +258,20 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
     });
   });
 
-  /* ===== Contact with Builder: one phone-OTP login for users and owner ===== */
-  const OWNER="+917349677918"; // <-- put YOUR phone number here (same number in Firestore rules)
+  /* ===== Contact with Builder: one Google login for users and owner ===== */
+  const OWNER="dr.nishh74@gmail.com";
   const auth=getAuth(app),cb=$('chatBox');
-  let rv=null,conf=null,uM=null,uL=null;
+  let uM=null,uL=null;
   const stop=()=>{if(uM){uM();uM=null}if(uL){uL();uL=null}};
   const TT=t=>t.toDate().toLocaleString([], {dateStyle:'short',timeStyle:'short'});
   const H='<h3>💬 Chat with Builder</h3>';
   const B=(id,t)=>'<button class="btn p" id="'+id+'">'+t+'</button>';
   const lm=t=>{const e=$('lm');if(e)e.textContent=t};
-  function mkRv(){try{rv&&rv.clear()}catch(_){}$('rc').innerHTML='';rv=new RecaptchaVerifier(auth,$('rc'),{size:'invisible'})}
   function loginView(){
-    cb.innerHTML=H+'<p style="color:var(--muted);font-size:14px;margin:0 0 10px">Login once with your mobile number, then chat with me anytime.</p><div id="s1"><input id="ph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">'+B('so','Send OTP')+'</div><div id="s2" class="hide"><input id="otp" inputmode="numeric" maxlength="6" placeholder="Enter OTP">'+B('vo','Verify &amp; Login')+'</div><div class="msg" id="lm"></div><div id="rc"></div>';
-    mkRv();
-    $('so').onclick=async()=>{
-      const n=$('ph').value.replace(/\D/g,'');
-      if(n.length!==10){lm('Enter a valid 10-digit number.');return}
-      lm('Sending OTP...');
-      try{conf=await signInWithPhoneNumber(auth,'+91'+n,rv);$('s1').classList.add('hide');$('s2').classList.remove('hide');lm('OTP sent ✔')}
-      catch(e){lm('Could not send OTP: '+(e.code||e.message));mkRv()}
-    };
-    $('vo').onclick=async()=>{
-      try{lm('Verifying...');await conf.confirm($('otp').value.trim())}
+    cb.innerHTML=H+'<p style="color:var(--muted);font-size:14px;margin:0 0 10px">Login once with Google, then chat with me anytime.</p>'+B('gl','🔐 Continue with Google')+'<div class="msg" id="lm"></div>';
+    $('gl').onclick=async()=>{
+      try{lm('Opening Google...');await signInWithPopup(auth,new GoogleAuthProvider())}
       catch(e){lm('Login failed: '+(e.code||e.message))}
-    };
-  }
-  function nameView(u){
-    cb.innerHTML=H+'<p style="color:var(--muted);font-size:14px;margin:0 0 10px">Last step: set your name.</p><input id="nm" maxlength="30" placeholder="Your name">'+B('sn','Start Chat')+'<div class="msg" id="lm"></div>';
-    $('sn').onclick=async()=>{
-      const name=$('nm').value.trim();if(!name){lm('Please enter your name.');return}
-      try{await setDoc(doc(db,'users',u.uid),{name:name.slice(0,30),phone:u.phoneNumber,lastText:'',lastMsgAt:serverTimestamp(),unread:false});userView(u,name)}
-      catch(e){lm('Could not save. Try again.')}
     };
   }
   function draw(el,snap,mine){
@@ -324,7 +307,7 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
       snap.forEach(x=>{const d=x.data(),e=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
         e.className='u';b.textContent=d.name;e.appendChild(b);
         if(d.unread){const o=document.createElement('span');o.className='dot';e.appendChild(o)}
-        sm.textContent=(d.phone||'')+(d.lastText?' · '+d.lastText:' · no messages yet');e.appendChild(sm);
+        sm.textContent=(d.email||'')+(d.lastText?' · '+d.lastText:' · no messages yet');e.appendChild(sm);
         e.onclick=()=>{
           thread(x.id,'owner','<div class="who"><a id="bk" style="margin:0 12px 0 0">← Back</a>Chat with <b></b></div>');
           cb.querySelector('.who b').textContent=d.name;$('bk').onclick=ownerView;
@@ -336,10 +319,12 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
   onAuthStateChanged(auth,async u=>{
     stop();
     if(!u){loginView();return}
-    if(u.phoneNumber===OWNER){ownerView();return}
-    try{const s=await getDoc(doc(db,'users',u.uid));
-      if(s.exists()&&s.data().name)userView(u,s.data().name);else nameView(u)}
-    catch(e){nameView(u)}
+    if(u.email===OWNER&&u.emailVerified){ownerView();return}
+    const name=(u.displayName||(u.email||'User').split('@')[0]).slice(0,30);
+    try{const r=doc(db,'users',u.uid),x=await getDoc(r);
+      if(!x.exists())await setDoc(r,{name,email:u.email||'',lastText:'',lastMsgAt:serverTimestamp(),unread:false});
+      userView(u,x.exists()&&x.data().name?x.data().name:name)}
+    catch(e){cb.innerHTML=H+'<div class="msg" id="lm"></div>';lm('Could not load chat. Please refresh.')}
   });
 }
 </script>
