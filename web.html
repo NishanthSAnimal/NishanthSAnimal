@@ -133,7 +133,8 @@ select.nb{background:var(--bg)}
 <p class="type">I am a <b id="word"></b><span class="cursor"></span></p>
 <p data-i="hero" style="color:var(--muted);max-width:540px;margin-top:10px">A Computer Science student from Bangalore who loves stories, songs and colors.</p>
 <div class="stats"><div class="stat"><b id="vToday">–</b><small data-i="v1">Visitors today</small></div><div class="stat"><b id="vTotal">–</b><small data-i="v2">Total visitors</small></div></div>
-<div class="btns" style="margin-top:16px"><button class="btn s sm" id="likeB">🤍 0</button><button class="btn s sm" id="shareB">📱 Share</button><button class="btn s sm" id="qrB">▦ QR</button><button class="btn s sm hide" id="instB">📲 Install</button></div>
+<div class="btns" style="margin-top:16px"><button class="btn s sm" id="likeB">🤍 0</button><button class="btn s sm" id="surB">🎲 Surprise me</button><button class="btn s sm" id="shareB">📱 Share</button><button class="btn s sm" id="qrB">▦ QR</button><button class="btn s sm hide" id="instB">📲 Install</button></div>
+<div class="msg" id="lkm" style="margin-top:6px;color:var(--muted)"></div>
 </header>
 
 <section id="about" class="reveal">
@@ -157,6 +158,7 @@ select.nb{background:var(--bg)}
 <section class="reveal">
 <h2 data-i="h_words">My Words</h2>
 <p class="quote">My slippers may be small, but the ground I step on is big.</p>
+<div id="thEd"></div>
 </section>
 
 <section id="vote" class="reveal">
@@ -322,9 +324,12 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
   async function inc(path,f){const rf=doc(db,path[0],path[1]),u={},c={};for(const k in f){u[k]=increment(f[k]);c[k]=f[k]}
     try{await updateDoc(rf,u)}catch(e){try{await setDoc(rf,c)}catch(_){}}}
   const ls=k=>{try{return localStorage.getItem(k)}catch(_){return null}},ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-  let liked=!!ls('nsLike'),lc=0;
-  const dl=()=>{$('likeB').textContent=(liked?'❤️':'🤍')+' '+lc};
-  $('likeB').onclick=()=>{if(liked)return;liked=true;ss('nsLike','1');inc(['stats','likes'],{count:1});lc++;dl()};
+  const LIM=10;let lc=0,lk={d:day,n:0};
+  try{const v=JSON.parse(ls('nsLikes')||'null');if(v&&v.d===day)lk=v}catch(_){}
+  const dl=()=>{$('likeB').textContent=(lk.n?'❤️':'🤍')+' '+lc;
+    $('lkm').textContent=lk.n>=LIM?'Daily limit of '+LIM+' likes reached. Come back tomorrow ❤️':(lk.n?'You liked '+lk.n+'/'+LIM+' today':'')};
+  $('likeB').onclick=()=>{if(lk.n>=LIM){dl();return}
+    lk.n++;ss('nsLikes',JSON.stringify(lk));inc(['stats','likes'],{count:1});lc++;dl()};
   onSnapshot(doc(db,'stats','likes'),x=>{lc=x.exists()?x.data().count:0;dl()});
   let myR=+ls('nsRate')||0,rd={sum:0,n:0};
   function drawRate(){const el=$('stars'),avg=rd.n?Math.round(rd.sum/rd.n):0;el.innerHTML='';
@@ -354,6 +359,28 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
   onSnapshot(doc(db,'stats','pollcfg'),x=>{const d=x.exists()?x.data():null;
     if(d&&Array.isArray(d.opts)&&d.opts.length>1)cfg={id:String(d.id||'0'),q:d.q||'',opts:d.opts};
     readMy();subVotes();drawPoll();pollEd()});
+
+  /* ===== Surprise me: owner-written motivational thoughts ===== */
+  const DTH=["Believe in yourself, even when no one else does.", "Your future is created by what you do today.", "Never let fear decide your destiny.", "Stand up every time life knocks you down.", "Success belongs to those who refuse to quit.", "Your only competition is the person you were yesterday.", "Dream big, but work even bigger.", "Discipline will take you where motivation cannot.", "Every small step you take matters.", "Turn your pain into your greatest strength.", "Don't wait for the perfect moment—create it.", "The harder you work, the luckier you become.", "Be patient; great things take time.", "Focus on progress, not perfection.", "Your mindset is your greatest weapon.", "Keep moving forward, no matter how slow.", "Failures are lessons, not the end.", "Protect your dreams from negative voices.", "The strongest people are built by difficult days.", "Success starts with one brave decision.", "You are capable of more than you imagine.", "Stay humble, stay hungry, and never stop learning.", "Greatness begins outside your comfort zone.", "Be so consistent that success has no choice but to find you.", "Your actions speak louder than your excuses.", "Every sunrise is another chance to win.", "The world respects those who never give up.", "Your determination will silence every doubt.", "Keep your vision clear and your effort stronger.", "One day, your story will inspire someone else."];
+  let TH=DTH.slice(),order=[],oi=0;
+  function nextTh(){if(!TH.length)return 'Thoughts are coming soon ✨';
+    if(oi>=order.length){order=TH.map((_,i)=>i).sort(()=>Math.random()-.5);oi=0}
+    return TH[order[oi++]]}
+  function thEd(){const e=$('thEd');if(!e)return;
+    if(!isOwner){e.innerHTML='';delete e.dataset.on;return}
+    if(e.dataset.on)return;e.dataset.on='1';
+    e.innerHTML='<div class="cform" style="margin-top:14px"><label>Motivational thoughts: one per line (owner only)</label><textarea id="teo" maxlength="6000" style="min-height:140px"></textarea><div class="msg" id="tem"></div><button class="btn p" id="tes" type="button" style="border:0;cursor:pointer;font-family:inherit">Save thoughts</button></div>';
+    $('teo').value=TH.join('\n');
+    $('tes').onclick=async()=>{const l=$('teo').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,200);
+      try{await setDoc(doc(db,'site','thoughts'),{list:l});$('tem').textContent='Saved ✔ ('+l.length+' thoughts)'}
+      catch(_){$('tem').textContent='Not allowed. Check Firestore rules.'}}}
+  onSnapshot(doc(db,'site','thoughts'),x=>{const l=x.exists()&&Array.isArray(x.data().list)?x.data().list:[];TH=l.length?l:DTH.slice();order=[];oi=0;thEd();
+    const t=$('teo');if(t&&document.activeElement!==t)t.value=TH.join('\n')});
+  $('surB').onclick=()=>{const o=document.createElement('div'),b=document.createElement('div'),t=document.createElement('div'),n=document.createElement('button'),h=document.createElement('div');
+    o.className='lb';b.className='qrb';t.style.cssText='font-size:19px;line-height:1.5;margin-bottom:14px';t.textContent=nextTh();
+    n.className='btn p sm';n.style.border='0';n.textContent='Another ✨';n.onclick=()=>{t.textContent=nextTh()};
+    h.style.cssText='margin-top:10px;font-size:11px;color:#888';h.textContent='Tap outside to close';
+    b.onclick=e=>e.stopPropagation();b.appendChild(t);b.appendChild(n);b.appendChild(h);o.appendChild(b);o.onclick=()=>o.remove();document.body.appendChild(o)};
 
   /* ===== Contact with Builder: one Google login for users and owner ===== */
   const OWNER="dr.nishh74@gmail.com";
@@ -445,7 +472,7 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
     });
   }
   onAuthStateChanged(auth,async u=>{
-    stop();isOwner=!!(u&&u.email===OWNER&&u.emailVerified);pollEd();
+    stop();isOwner=!!(u&&u.email===OWNER&&u.emailVerified);pollEd();thEd();
     if(!u){loginView();return}
     if(u.email===OWNER&&u.emailVerified){ownerView();return}
     const name=(u.displayName||(u.email||'User').split('@')[0]).slice(0,30);
