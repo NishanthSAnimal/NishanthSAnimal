@@ -159,6 +159,7 @@ select.nb{background:var(--bg)}
 <h2 data-i="h_words">My Words</h2>
 <p class="quote">My slippers may be small, but the ground I step on is big.</p>
 <div id="thEd"></div>
+<div id="tvList"></div>
 </section>
 
 <section id="vote" class="reveal">
@@ -376,11 +377,35 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
       catch(_){$('tem').textContent='Not allowed. Check Firestore rules.'}}}
   onSnapshot(doc(db,'site','thoughts'),x=>{const l=x.exists()&&Array.isArray(x.data().list)?x.data().list:[];TH=l.length?l:DTH.slice();order=[];oi=0;thEd();
     const t=$('teo');if(t&&document.activeElement!==t)t.value=TH.join('\n')});
-  $('surB').onclick=()=>{const o=document.createElement('div'),b=document.createElement('div'),t=document.createElement('div'),n=document.createElement('button'),h=document.createElement('div');
-    o.className='lb';b.className='qrb';t.style.cssText='font-size:19px;line-height:1.5;margin-bottom:14px';t.textContent=nextTh();
-    n.className='btn p sm';n.style.border='0';n.textContent='Another ✨';n.onclick=()=>{t.textContent=nextTh()};
-    h.style.cssText='margin-top:10px;font-size:11px;color:#888';h.textContent='Tap outside to close';
-    b.onclick=e=>e.stopPropagation();b.appendChild(t);b.appendChild(n);b.appendChild(h);o.appendChild(b);o.onclick=()=>o.remove();document.body.appendChild(o)};
+  let utv=null;
+  function tvSub(){
+    if(!isOwner){if(utv){utv();utv=null}const e=$('tvList');if(e)e.innerHTML='';return}
+    if(utv)return;
+    utv=onSnapshot(query(collection(db,'tviews'),orderBy('createdAt','desc'),limit(100)),snap=>{
+      const e=$('tvList');if(!e)return;e.innerHTML='';
+      const h=document.createElement('div'),t=document.createElement('label');h.className='cform';h.style.marginTop='14px';
+      t.textContent='Who viewed thoughts (owner only): '+snap.size+' recent';h.appendChild(t);
+      snap.forEach(x=>{const d=x.data(),w=document.createElement('div'),n=document.createElement('b'),m=document.createElement('span');
+        w.style.cssText='font-size:13px;border-top:1px solid var(--line);padding-top:6px';
+        n.textContent=d.name;m.style.color='var(--muted)';m.textContent=' · '+d.day+' · '+(d.thought||'');w.appendChild(n);w.appendChild(m);h.appendChild(w)});
+      e.appendChild(h)},()=>{})}
+  const hs=t=>{let h=5381;for(const c of t)h=((h<<5)+h+c.codePointAt(0))>>>0;return h};
+  const [Y,M,D]=day.split('-').map(Number),dn=Math.floor(Date.UTC(Y,M-1,D)/864e5);
+  const thoughtFor=k=>TH.length?TH[(hs(k)+dn)%TH.length]:'Thoughts are coming soon ✨';
+  const guestKey=()=>ls('nsGuest')||(()=>{const g='g'+Math.random().toString(36).slice(2);ss('nsGuest',g);return g})();
+  $('surB').onclick=()=>{
+    const o=document.createElement('div'),b=document.createElement('div');
+    o.className='lb';b.className='qrb';b.onclick=e=>e.stopPropagation();o.appendChild(b);o.onclick=()=>o.remove();document.body.appendChild(o);
+    const show=()=>{const nm=(ls('nsName')||'').trim(),key=nm?nm.toLowerCase():guestKey(),th=thoughtFor(key);b.innerHTML='';
+      if(nm){const g=document.createElement('div');g.style.cssText='font-weight:600;margin-bottom:6px';g.textContent='Hi '+nm+' 👋';b.appendChild(g)}
+      const t=document.createElement('div');t.style.cssText='font-size:19px;line-height:1.5;margin-bottom:12px';t.textContent=th;b.appendChild(t);
+      const f=document.createElement('div');f.style.cssText='font-size:12px;color:#888';f.textContent='Your thought for today. Come back tomorrow for a new one ✨';b.appendChild(f);
+      if(nm&&!isOwner&&ls('nsLogged')!==day)setDoc(doc(db,'tviews',day+'_'+guestKey()),{name:nm.slice(0,20),day,thought:th.slice(0,200),createdAt:serverTimestamp()}).then(()=>ss('nsLogged',day)).catch(()=>{})};
+    if(isOwner||(ls('nsName')||'').trim()){show();return}
+    b.innerHTML='<div style="font-size:16px;font-weight:600;margin-bottom:10px">Enter your name to get today’s thought</div><input id="nmI" maxlength="20" placeholder="Your name" style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font:inherit;margin-bottom:8px;color:#333;background:#fff"><div id="nmM" style="font-size:12px;color:#c0392b;min-height:16px"></div><button class="btn p sm" id="nmG" style="border:0">Show my thought</button><div style="margin-top:10px;font-size:11px;color:#888">Your name is seen only by the site owner.</div>';
+    b.querySelector('#nmG').onclick=()=>{const v=b.querySelector('#nmI').value.trim();
+      if(v.length<2){b.querySelector('#nmM').textContent='Please enter your name (at least 2 letters).';b.querySelector('#nmI').focus();return}
+      ss('nsName',v.slice(0,20));show()}};
 
   /* ===== Contact with Builder: one Google login for users and owner ===== */
   const OWNER="dr.nishh74@gmail.com";
@@ -472,7 +497,7 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
     });
   }
   onAuthStateChanged(auth,async u=>{
-    stop();isOwner=!!(u&&u.email===OWNER&&u.emailVerified);pollEd();thEd();
+    stop();isOwner=!!(u&&u.email===OWNER&&u.emailVerified);pollEd();thEd();tvSub();
     if(!u){loginView();return}
     if(u.email===OWNER&&u.emailVerified){ownerView();return}
     const name=(u.displayName||(u.email||'User').split('@')[0]).slice(0,30);
