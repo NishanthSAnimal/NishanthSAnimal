@@ -126,7 +126,7 @@ select.nb{background:var(--bg)}
 <div id="ld"><div class="n">N</div><small>THE ONE</small></div>
 <div class="blobs"><i style="background:#f06a6a;left:-80px;top:80px"></i><i style="background:#ffb36b;right:-100px;top:45%;animation-delay:-6s"></i><i style="background:#8ec5ff;left:25%;bottom:-120px;animation-delay:-11s"></i></div>
 <div class="wrap">
-<nav><div class="logo">Nishanth S</div><div><a href="#about" data-i="n_about">About</a><a href="#interests" data-i="n_int">Interests</a><a href="#comments" data-i="n_com">Comments</a><a href="#contact" data-i="n_con">Contact</a><button class="nb" id="thB" aria-label="Theme">🌙</button><select class="nb" id="lgS" aria-label="Language"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option></select></div></nav>
+<nav><div class="logo">Nishanth S</div><div><a href="#about" data-i="n_about">About</a><a href="#know" data-i="n_know">Must Know</a><a href="#comments" data-i="n_com">Comments</a><a href="#contact" data-i="n_con">Contact</a><button class="nb" id="thB" aria-label="Theme">🌙</button><select class="nb" id="lgS" aria-label="Language"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option></select></div></nav>
 
 <header class="hero">
 <h1 data-i="h1">Hi, I’m Nishanth S</h1>
@@ -145,14 +145,8 @@ select.nb{background:var(--bg)}
 </div>
 </section>
 
-<section id="interests" class="reveal">
-<h2 data-i="h_int">My Interests</h2>
-<div class="grid">
-<div class="card"><div class="ico">🎬</div><h3 data-i="c1">Script Writing</h3><p data-i="p1">Turning ideas into stories</p></div>
-<div class="card"><div class="ico">🎵</div><h3 data-i="c2">Lyrics Writing</h3><p data-i="p2">Words that fit a melody</p></div>
-<div class="card"><div class="ico">🎨</div><h3 data-i="c3">Painting</h3><p data-i="p3">Colors with feelings</p></div>
-<div class="card"><div class="ico">✏️</div><h3 data-i="c4">Drawing</h3><p data-i="p4">Sketches from imagination</p></div>
-</div>
+<section id="know" class="reveal">
+<div class="btns"><a class="btn p" href="cinema.html" data-i="h_know">Things You Must Know</a></div>
 </section>
 
 <section class="reveal">
@@ -212,7 +206,7 @@ var $=function(i){return document.getElementById(i)},R=document.documentElement,
 function st(t){R.setAttribute('data-theme',t);$('thB').textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('nsTheme',t)}catch(e){}}
 st(R.getAttribute('data-theme')||'light');$('thB').onclick=function(){st(R.getAttribute('data-theme')==='dark'?'light':'dark')};
 var LG={
-kn:{n_about:'ಬಗ್ಗೆ',n_int:'ಆಸಕ್ತಿಗಳು',n_com:'ಅಭಿಪ್ರಾಯಗಳು',n_con:'ಸಂಪರ್ಕ',h1:'ಹಾಯ್, ನಾನು ನಿಶಾಂತ್ ಎಸ್',hero:'ಕಥೆ, ಹಾಡು ಮತ್ತು ಬಣ್ಣಗಳನ್ನು ಪ್ರೀತಿಸುವ ಬೆಂಗಳೂರಿನ ಕಂಪ್ಯೂಟರ್ ಸೈನ್ಸ್ ವಿದ್ಯಾರ್ಥಿ.',v1:'ಇಂದಿನ ಸಂದರ್ಶಕರು',v2:'ಒಟ್ಟು ಸಂದರ್ಶಕರು',h_about:'ನನ್ನ ಬಗ್ಗೆ',h_int:'ನನ್ನ ಆಸಕ್ತಿಗಳು',h_words:'ನನ್ನ ಮಾತುಗಳು',h_con:'ಬಿಲ್ಡರ್ ಜೊತೆ ಸಂಪರ್ಕ',h_com:'ಅಭಿಪ್ರಾಯಗಳು',h_rate:'ನನ್ನ ಕೆಲಸಕ್ಕೆ ರೇಟಿಂಗ್ ನೀಡಿ',h_poll:'ಮತ ಹಾಕಿ',b_name:'ಹೆಸರು',b_from:'ಊರು',c1:'ಚಿತ್ರಕಥೆ ಬರವಣಿಗೆ',c2:'ಹಾಡು ಬರವಣಿಗೆ',c3:'ಚಿತ್ರಕಲೆ',c4:'ರೇಖಾಚಿತ್ರ',p1:'ಐಡಿಯಾಗಳನ್ನು ಕಥೆಯಾಗಿ ಮಾಡುವುದು',p2:'ರಾಗಕ್ಕೆ ಹೊಂದುವ ಪದಗಳು',p3:'ಭಾವನೆಗಳ ಬಣ್ಣಗಳು',p4:'ಕಲ್ಪನೆಯಿಂದ ಸ್ಕೆಚ್‌ಗಳು'},
+kn:{n_know:'ತಿಳಿಯಲೇಬೇಕು',h_know:'ನೀವು ತಿಳಿಯಲೇಬೇಕಾದವು',k1:'ಸಿನಿಮಾ ಸುದ್ದಿ',kp1:'ಕನ್ನಡ ಚಿತ್ರರಂಗ ಮತ್ತು ಇತರ ಚಿತ್ರರಂಗಗಳ ಹೊಸ ಸುದ್ದಿ',k2:'ಸಿನಿಮಾ ಪ್ರಚಾರ',kp2:'ಚಿತ್ರಗಳು ಬೆಳೆಯಲು ಉಚಿತ ಪ್ರಚಾರ. ಯಾವುದೇ ಹಣ ಪಡೆಯುವುದಿಲ್ಲ.',n_about:'ಬಗ್ಗೆ',n_int:'ಆಸಕ್ತಿಗಳು',n_com:'ಅಭಿಪ್ರಾಯಗಳು',n_con:'ಸಂಪರ್ಕ',h1:'ಹಾಯ್, ನಾನು ನಿಶಾಂತ್ ಎಸ್',hero:'ಕಥೆ, ಹಾಡು ಮತ್ತು ಬಣ್ಣಗಳನ್ನು ಪ್ರೀತಿಸುವ ಬೆಂಗಳೂರಿನ ಕಂಪ್ಯೂಟರ್ ಸೈನ್ಸ್ ವಿದ್ಯಾರ್ಥಿ.',v1:'ಇಂದಿನ ಸಂದರ್ಶಕರು',v2:'ಒಟ್ಟು ಸಂದರ್ಶಕರು',h_about:'ನನ್ನ ಬಗ್ಗೆ',h_int:'ನನ್ನ ಆಸಕ್ತಿಗಳು',h_words:'ನನ್ನ ಮಾತುಗಳು',h_con:'ಬಿಲ್ಡರ್ ಜೊತೆ ಸಂಪರ್ಕ',h_com:'ಅಭಿಪ್ರಾಯಗಳು',h_rate:'ನನ್ನ ಕೆಲಸಕ್ಕೆ ರೇಟಿಂಗ್ ನೀಡಿ',h_poll:'ಮತ ಹಾಕಿ',b_name:'ಹೆಸರು',b_from:'ಊರು',c1:'ಚಿತ್ರಕಥೆ ಬರವಣಿಗೆ',c2:'ಹಾಡು ಬರವಣಿಗೆ',c3:'ಚಿತ್ರಕಲೆ',c4:'ರೇಖಾಚಿತ್ರ',p1:'ಐಡಿಯಾಗಳನ್ನು ಕಥೆಯಾಗಿ ಮಾಡುವುದು',p2:'ರಾಗಕ್ಕೆ ಹೊಂದುವ ಪದಗಳು',p3:'ಭಾವನೆಗಳ ಬಣ್ಣಗಳು',p4:'ಕಲ್ಪನೆಯಿಂದ ಸ್ಕೆಚ್‌ಗಳು'},
 ml:{n_about:'കുറിച്ച്',n_int:'താൽപര്യങ്ങൾ',n_com:'അഭിപ്രായങ്ങൾ',n_con:'ബന്ധപ്പെടുക',h1:'ഹായ്, ഞാൻ നിശാന്ത് എസ്',hero:'കഥകളെയും പാട്ടുകളെയും നിറങ്ങളെയും ഇഷ്ടപ്പെടുന്ന ബെംഗളൂരുവിൽ നിന്നുള്ള ഒരു കമ്പ്യൂട്ടർ സയൻസ് വിദ്യാർത്ഥി.',v1:'ഇന്നത്തെ സന്ദർശകർ',v2:'ആകെ സന്ദർശകർ',h_about:'എന്നെക്കുറിച്ച്',h_int:'എന്റെ താൽപര്യങ്ങൾ',h_words:'എന്റെ വാക്കുകൾ',h_con:'ബിൽഡറുമായി ബന്ധപ്പെടുക',h_com:'അഭിപ്രായങ്ങൾ',h_rate:'എന്റെ സൃഷ്ടികൾക്ക് റേറ്റിംഗ് നൽകൂ',h_poll:'വോട്ട് ചെയ്യൂ',b_name:'പേര്',b_from:'സ്ഥലം',c1:'തിരക്കഥാ രചന',c2:'ഗാനരചന',c3:'ചിത്രരചന',c4:'വരകൾ',p1:'ആശയങ്ങളെ കഥകളാക്കുന്നു',p2:'ഈണത്തിന് ചേരുന്ന വാക്കുകൾ',p3:'വികാരങ്ങളുള്ള നിറങ്ങൾ',p4:'ഭാവനയിൽ നിന്നുള്ള സ്കെച്ചുകൾ'},
 te:{n_about:'గురించి',n_int:'ఆసక్తులు',n_com:'అభిప్రాయాలు',n_con:'సంప్రదించండి',h1:'హాయ్, నేను నిశాంత్ ఎస్',hero:'కథలు, పాటలు, రంగులను ప్రేమించే బెంగళూరుకు చెందిన కంప్యూటర్ సైన్స్ విద్యార్థి.',v1:'నేటి సందర్శకులు',v2:'మొత్తం సందర్శకులు',h_about:'నా గురించి',h_int:'నా ఆసక్తులు',h_words:'నా మాటలు',h_con:'బిల్డర్‌ను సంప్రదించండి',h_com:'అభిప్రాయాలు',h_rate:'నా పనికి రేటింగ్ ఇవ్వండి',h_poll:'ఓటు వేయండి',b_name:'పేరు',b_from:'ఊరు',c1:'స్క్రిప్ట్ రచన',c2:'పాటల రచన',c3:'చిత్రలేఖనం',c4:'డ్రాయింగ్',p1:'ఆలోచనలను కథలుగా మార్చడం',p2:'రాగానికి సరిపోయే పదాలు',p3:'భావాలతో కూడిన రంగులు',p4:'ఊహల నుండి స్కెచ్‌లు'},
 ta:{n_about:'பற்றி',n_int:'ஆர்வங்கள்',n_com:'கருத்துகள்',n_con:'தொடர்பு',h1:'வணக்கம், நான் நிஷாந்த் எஸ்',hero:'கதைகள், பாடல்கள், வண்ணங்களை விரும்பும் பெங்களூருவைச் சேர்ந்த கணினி அறிவியல் மாணவர்.',v1:'இன்றைய பார்வையாளர்கள்',v2:'மொத்த பார்வையாளர்கள்',h_about:'என்னைப் பற்றி',h_int:'என் ஆர்வங்கள்',h_words:'என் வார்த்தைகள்',h_con:'பில்டரைத் தொடர்புகொள்ளுங்கள்',h_com:'கருத்துகள்',h_rate:'என் படைப்புக்கு மதிப்பீடு கொடுங்கள்',h_poll:'வாக்களியுங்கள்',b_name:'பெயர்',b_from:'ஊர்',c1:'திரைக்கதை எழுத்து',c2:'பாடல் எழுத்து',c3:'ஓவியம்',c4:'வரைதல்',p1:'யோசனைகளை கதைகளாக மாற்றுதல்',p2:'இசைக்குப் பொருந்தும் வார்த்தைகள்',p3:'உணர்வுகள் நிறைந்த வண்ணங்கள்',p4:'கற்பனையிலிருந்து ஓவியங்கள்'},

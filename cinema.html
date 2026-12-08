@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Things You Must Know | Nishanth S</title>
+<meta name="theme-color" content="#f06a6a">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('nsTheme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--head:#f06a6a;--text:#3b3b3b;--muted:#5a5a5a;--line:#f1e3e3;--soft:#fff5f5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[data-theme=dark]{--bg:#16131a;--text:#e8e4ea;--muted:#b4adb8;--line:#3a3340;--soft:#241f2b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px 40px}
+h1,h3,.logo{font-family:'Montserrat','Arial Black',sans-serif;color:var(--head);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+nav{padding:18px 0}nav a{text-decoration:none;font-size:15px}
+h1{font-size:clamp(28px,8vw,48px);line-height:1.1;margin:14px 0 22px}
+.list{display:grid;gap:18px}
+.item{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
+.item img{display:block;width:100%;max-height:640px;object-fit:contain;background:var(--soft)}
+.body{padding:16px 18px}
+.meta{font-size:12px;color:var(--head);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.item h3{font-size:16px;margin:2px 0 6px;text-transform:none;letter-spacing:.01em}
+.item p{margin:0 0 10px;font-size:14px;white-space:pre-line}
+.seen{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.empty,.status{color:var(--muted);font-size:14px}
+.panel{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:16px 18px;margin-bottom:22px}
+.panel label{display:block;font-size:12px;font-weight:600;color:var(--head);margin:10px 0 4px;letter-spacing:.06em;text-transform:uppercase}
+.panel input[type=text],.panel textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.panel textarea{min-height:110px;resize:vertical}
+#pv{display:none;max-width:100%;max-height:260px;margin-top:10px;border-radius:10px}
+.btn{padding:10px 20px;border-radius:12px;border:0;font:600 14px 'Poppins',sans-serif;background:var(--head);color:#fff;cursor:pointer;margin-top:12px}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn.s{background:none;border:1px solid var(--head);color:var(--head);margin:0;padding:4px 12px;font-size:12px}
+.hide{display:none!important}
+.own{margin-top:30px;text-align:center}
+.own button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--head);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="web.html" class="logo">← Nishanth S</a></nav>
+<h1>Things You Must Know</h1>
+
+<div class="panel hide" id="panel">
+<label for="pf">Poster / photo</label>
+<input type="file" id="pf" accept="image/*">
+<img id="pv" alt="Preview">
+<label for="pt">Title</label>
+<input type="text" id="pt" maxlength="150">
+<label for="pn">Write here</label>
+<textarea id="pn" maxlength="3000"></textarea>
+<button class="btn" id="pb" type="button">Post</button>
+<div class="status" id="ps" role="status"></div>
+</div>
+
+<div class="list" id="list"><p class="empty">Loading…</p></div>
+<div class="own"><button id="ob" type="button">Owner login</button></div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,deleteDoc,doc,updateDoc,increment,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const app=initializeApp({
+  apiKey:"AIzaSyCqmmkFLoiklxYxWyDn7AON_ozQL-OTrMo",
+  authDomain:"nishanth-portfolio-d6b18.firebaseapp.com",
+  projectId:"nishanth-portfolio-d6b18",
+  storageBucket:"nishanth-portfolio-d6b18.firebasestorage.app",
+  messagingSenderId:"741180238517",
+  appId:"1:741180238517:web:888701943dfab8d67c2cfc"
+});
+const auth=getAuth(app),db=getFirestore(app),st=getStorage(app),OWNER="dr.nishh74@gmail.com";
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let isOwner=false,docs=[];
+
+/* ---- feed ---- */
+const seenGet=()=>{try{return JSON.parse(localStorage.getItem('nsSeenPosts')||'[]')}catch(e){return[]}};
+function seenMark(id){const s=seenGet();if(s.includes(id))return false;s.push(id);try{localStorage.setItem('nsSeenPosts',JSON.stringify(s.slice(-300)))}catch(e){}return true}
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;io.unobserve(e.target);
+  if(isOwner)return;const id=e.target.dataset.id;
+  if(seenMark(id))updateDoc(doc(db,'cinemaPosts',id),{views:increment(1)}).catch(()=>{});
+}),{threshold:.5});
+const okImg=u=>typeof u==='string'&&(u.startsWith('https://firebasestorage.googleapis.com/')||u.startsWith('data:image/jpeg;base64,'));
+
+function render(){
+  const host=$('list');host.innerHTML='';
+  if(!docs.length){host.appendChild(el('p','empty','Nothing here yet.'));return}
+  docs.forEach(x=>{
+    const p=x.data(),c=el('div','item');c.dataset.id=x.id;
+    const src=p.poster||p.posterData;
+    if(okImg(src)){const i=el('img');i.src=src;i.alt=p.title||'Poster';i.loading='lazy';c.appendChild(i)}
+    const b=el('div','body');
+    b.appendChild(el('div','meta',p.createdAt&&p.createdAt.toDate?p.createdAt.toDate().toLocaleDateString():''));
+    b.appendChild(el('h3',null,p.title||''));
+    b.appendChild(el('p',null,p.note||''));
+    const s=el('div','seen');s.appendChild(el('span',null,'👁 Seen by '+(p.views||0)));
+    if(isOwner){const d=el('button','btn s','Delete');d.type='button';d.onclick=()=>del(x);s.appendChild(d)}
+    b.appendChild(s);c.appendChild(b);host.appendChild(c);io.observe(c);
+  });
+}
+async function del(x){
+  if(!confirm('Delete this post?'))return;
+  const p=x.data();
+  try{await deleteDoc(doc(db,'cinemaPosts',x.id));if(p.path)deleteObject(ref(st,p.path)).catch(()=>{})}catch(e){alert('Could not delete.')}
+}
+onSnapshot(query(collection(db,'cinemaPosts'),orderBy('createdAt','desc'),limit(50)),
+  s=>{docs=s.docs;render()},
+  ()=>{$('list').innerHTML='';$('list').appendChild(el('p','empty','Could not load posts right now.'))});
+
+/* ---- owner ---- */
+onAuthStateChanged(auth,u=>{
+  isOwner=!!(u&&u.email===OWNER&&u.emailVerified);
+  $('panel').classList.toggle('hide',!isOwner);
+  $('ob').textContent=u?'Sign out':'Owner login';
+  render();
+});
+$('ob').onclick=()=>{auth.currentUser?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(()=>{})};
+$('pf').onchange=()=>{const f=$('pf').files[0],v=$('pv');if(!f){v.style.display='none';return}v.src=URL.createObjectURL(f);v.style.display='block'};
+
+function shrink(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onerror=()=>rej(new Error('bad image'));
+  img.onload=()=>{
+    let m=1080;
+    for(let t=0;t<4;t++){
+      const k=Math.min(1,m/img.width),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');
+      c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      for(let q=.88;q>=.5;q-=.1){const d=c.toDataURL('image/jpeg',q);if(d.length<900000){URL.revokeObjectURL(u);return res(d)}}
+      m=Math.round(m*.75);
+    }
+    URL.revokeObjectURL(u);rej(new Error('too big'));
+  };img.src=u})}
+
+$('pb').onclick=async()=>{
+  if(!isOwner)return;
+  const f=$('pf').files[0],title=$('pt').value.trim(),note=$('pn').value.trim(),s=$('ps'),b=$('pb');
+  if(!title&&!note&&!f){s.textContent='Add a photo or some text first.';return}
+  if(f&&!/^image\//.test(f.type)){s.textContent='Please choose an image file.';return}
+  if(f&&f.size>15*1024*1024){s.textContent='Image is larger than 15 MB.';return}
+  b.disabled=true;s.textContent='Posting…';
+  const post={title,note,poster:'',posterData:'',path:'',views:0,createdAt:serverTimestamp()};
+  try{
+    if(f){
+      try{
+        const ext=({'image/png':'png','image/webp':'webp','image/gif':'gif'})[f.type]||'jpg';
+        const path='posters/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+        await uploadBytes(ref(st,path),f,{contentType:f.type});
+        post.poster=await getDownloadURL(ref(st,path));post.path=path;
+      }catch(e){
+        s.textContent='HD storage not available, saving a compressed copy…';
+        post.posterData=await shrink(f);
+      }
+    }
+    await addDoc(collection(db,'cinemaPosts'),post);
+    $('pf').value='';$('pt').value='';$('pn').value='';$('pv').style.display='none';
+    s.textContent='Posted ✓';
+  }catch(e){s.textContent='Could not post. Check that you are signed in as owner and the Firebase rules are set.'}
+  b.disabled=false;
+};
+</script>
+</body>
+</html>
