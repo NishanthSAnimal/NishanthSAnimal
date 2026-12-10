@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OurMusic | Nishanth S</title>
+<meta name="theme-color" content="#f06a6a">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('nsTheme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--head:#f06a6a;--text:#3b3b3b;--muted:#5a5a5a;--line:#f1e3e3;--soft:#fff5f5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+[data-theme=dark]{--bg:#16131a;--text:#e8e4ea;--muted:#b4adb8;--line:#3a3340;--soft:#241f2b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',system-ui,sans-serif;line-height:1.6;padding-bottom:130px}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+h1,h3,.logo{font-family:'Montserrat','Arial Black',sans-serif;color:var(--head);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+nav{padding:18px 0}nav a{text-decoration:none;font-size:15px}
+h1{font-size:clamp(28px,8vw,48px);line-height:1.1;margin:14px 0 22px}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:10px 12px;color:inherit;font:inherit;cursor:pointer}
+.row.on{border-color:var(--head)}
+.cv{width:56px;height:56px;border-radius:12px;flex:none;background:linear-gradient(135deg,#f06a6a,#ffa08f);display:flex;align-items:center;justify-content:center;font-size:24px}
+.row .t{flex:1;min-width:0}.row b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--muted)}
+.list{display:grid;gap:10px}.item{display:flex;gap:8px;align-items:stretch}
+.panel{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:16px 18px;margin-bottom:22px}
+.panel label{display:block;font-size:12px;font-weight:600;color:var(--head);margin:10px 0 4px;letter-spacing:.06em;text-transform:uppercase}
+.panel input[type=text]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.btn{padding:10px 20px;border-radius:12px;border:0;font:600 14px 'Poppins',sans-serif;background:var(--head);color:#fff;cursor:pointer;margin-top:12px}
+.btn[disabled]{opacity:.6}.btn.s{background:none;border:1px solid var(--head);color:var(--head);margin:0;padding:4px 12px;font-size:12px}
+.status,.empty{color:var(--muted);font-size:14px}
+.hide{display:none!important}
+.own{margin-top:30px;text-align:center}.own button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline}
+/* equalizer */
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:16px;flex:none}
+.eq i{width:3px;height:100%;background:var(--head);border-radius:2px;transform-origin:bottom;transform:scaleY(.3);animation:eq .9s ease-in-out infinite;animation-play-state:paused}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+.playing .eq i{animation-play-state:running}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.eq i{animation:none}}
+/* player */
+#pl{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:20}
+#pl .in{max-width:820px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px}
+.top .cv{width:46px;height:46px;font-size:20px;cursor:pointer}
+.meta{flex:1;min-width:0;cursor:pointer}.meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:var(--muted);font-size:13px}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--text);font-size:18px;cursor:pointer}
+.ctl .pp{background:var(--head);color:#fff;width:46px;height:46px}
+.seek{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:6px}
+.seek input{flex:1;accent-color:#f06a6a}
+.cr,.cl{display:none}
+#pl.big{top:0;overflow:auto;display:flex;align-items:flex-start;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+#pl.big .in{width:100%}
+#pl.big .cl{display:block;border:0;background:none;color:var(--text);font-size:26px;cursor:pointer;padding:0 8px}
+#pl.big .top{flex-direction:column;align-items:stretch;gap:14px}
+#pl.big .top .cv{width:min(78vw,340px);height:min(78vw,340px);font-size:70px;border-radius:18px;margin:0 auto}
+#pl.big .meta b{font-size:22px;white-space:normal}
+#pl.big .eq{align-self:flex-start}
+#pl.big .ctl{justify-content:center;gap:18px}
+#pl.big .cr{display:block;margin-top:22px;border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:14px 18px}
+#pl.big .cr h3{font-size:15px;margin:0 0 8px}
+.crd{padding:6px 0}.crd b{display:block}.crd small{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="web.html" class="logo">← Nishanth S</a></nav>
+<h1>OurMusic</h1>
+<div class="panel hide" id="panel">
+<div class="status">Upload a song (MP3, M4A or WAV, up to 10 MB)</div>
+<div id="fl"></div>
+<label for="af">Audio *</label><input type="file" id="af" accept="audio/*">
+<label for="cf">Thumbnail / photo</label><input type="file" id="cf" accept="image/*">
+<button class="btn" id="ub" type="button">Upload</button>
+<div class="status" id="us" role="status"></div>
+</div>
+<div class="list" id="list"><p class="empty">Loading…</p></div>
+<div class="own"><button id="ob" type="button">Owner login</button></div>
+</div>
+
+<div id="pl" class="hide"><div class="in">
+<button class="cl" id="cl" type="button" aria-label="Close">⌄</button>
+<div class="top"><div class="cv" id="pc">🎵</div>
+<div class="meta" id="mt"><b id="pt"></b><small id="pa"></small></div>
+<span class="eq"><i></i><i></i><i></i><i></i></span>
+<div class="ctl"><button id="pv" type="button" aria-label="Previous">⏮</button><button id="pp" class="pp" type="button" aria-label="Play or pause">▶</button><button id="nx" type="button" aria-label="Next">⏭</button></div></div>
+<div class="seek"><span id="ct">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" aria-label="Seek"><span id="dt">0:00</span></div>
+<div class="cr" id="cr"></div>
+</div></div>
+<audio id="au" preload="none"></audio>
+
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,getDocs,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const USE_STORAGE=false;   // set true only after you enable Firebase Storage (Blaze plan)
+const CH=600*1024;         // audio is saved in 600 KB pieces when Storage is off
+const cfg={apiKey:"AIzaSyCqmmkFLoiklxYxWyDn7AON_ozQL-OTrMo",authDomain:"nishanth-portfolio-d6b18.firebaseapp.com",projectId:"nishanth-portfolio-d6b18",storageBucket:"nishanth-portfolio-d6b18.firebasestorage.app",messagingSenderId:"741180238517",appId:"1:741180238517:web:888701943dfab8d67c2cfc"};
+const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),st=getStorage(app),OWNER="dr.nishh74@gmail.com";
+st.maxUploadRetryTime=8000;st.maxOperationRetryTime=8000;
+const $=id=>document.getElementById(id),au=$('au');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let isOwner=false,songs=[],idx=-1;const cache=new Map();
+const F=[['title','Song name *'],['singers','Singers'],['music','Music Director'],['director','Director'],['lyrics','Lyrics by'],['movie','Movie / Album'],['year','Year']];
+F.forEach(([k,l])=>{const lb=el('label',null,l);lb.htmlFor='f_'+k;const i=el('input');i.type='text';i.id='f_'+k;i.maxLength=k==='year'?4:100;$('fl').append(lb,i)});
+const okCover=u=>typeof u==='string'&&u.startsWith('data:image/jpeg;base64,');
+const okUrl=u=>typeof u==='string'&&u.startsWith('https://firebasestorage.googleapis.com/');
+const tm=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const sub=s=>s.singers||s.artist||'';
+function cover(box,s){box.textContent='';box.style.backgroundImage='';if(okCover(s.cover)){box.style.backgroundImage='url('+s.cover+')';box.style.backgroundSize='cover';box.style.backgroundPosition='center'}else box.textContent='🎵'}
+const eqEl=()=>{const e=el('span','eq');for(let k=0;k<4;k++)e.appendChild(el('i'));return e};
+
+/* ---- list ---- */
+function render(){
+  const h=$('list');h.innerHTML='';
+  if(!songs.length){h.appendChild(el('p','empty','No songs yet.'));return}
+  songs.forEach((s,i)=>{
+    const w=el('div','item'),r=el('button','row'+(i===idx?' on'+(au.paused?'':' playing'):''));r.type='button';
+    const c=el('div','cv');cover(c,s);const t=el('div','t');t.appendChild(el('b',null,s.title||'Untitled'));t.appendChild(el('small',null,sub(s)));
+    r.appendChild(c);r.appendChild(t);r.appendChild(i===idx?eqEl():el('span',null,'▶'));r.onclick=()=>play(i);w.appendChild(r);
+    if(isOwner){const d=el('button','btn s','Delete');d.type='button';d.onclick=()=>del(s);w.appendChild(d)}
+    h.appendChild(w);
+  });
+}
+onSnapshot(query(collection(db,'songs'),orderBy('createdAt','desc'),limit(100)),
+  q=>{const cur=songs[idx]&&songs[idx].id;songs=q.docs.map(d=>({id:d.id,...d.data()}));idx=songs.findIndex(s=>s.id===cur);render()},
+  ()=>{$('list').innerHTML='';$('list').appendChild(el('p','empty','Could not load songs right now.'))});
+
+/* ---- player ---- */
+async function srcOf(s){
+  if(okUrl(s.url))return s.url;
+  if(cache.has(s.id))return cache.get(s.id);
+  const q=await getDocs(query(collection(db,'songs',s.id,'parts'),orderBy('i'))),bl=[];
+  for(const d of q.docs)bl.push(await (await fetch('data:application/octet-stream;base64,'+d.data().d)).blob());
+  const u=URL.createObjectURL(new Blob(bl,{type:s.mime||'audio/mpeg'}));cache.set(s.id,u);return u;
+}
+function credits(s){
+  const b=$('cr');b.textContent='';
+  const rows=[['Singers',sub(s)],['Music Director',s.music],['Director',s.director],['Lyrics',s.lyrics],['Movie / Album',s.movie],['Year',s.year]].filter(r=>r[1]);
+  if(!rows.length)return;
+  b.appendChild(el('h3',null,'Credits'));
+  rows.forEach(r=>{const d=el('div','crd');d.appendChild(el('b',null,r[1]));d.appendChild(el('small',null,r[0]));b.appendChild(d)});
+}
+async function play(i){
+  const s=songs[i];if(!s)return;idx=i;au.pause();
+  $('pl').classList.remove('hide');$('pt').textContent=s.title||'Untitled';$('pa').textContent='Loading…';cover($('pc'),s);credits(s);render();
+  try{au.src=await srcOf(s);if(idx!==i)return;$('pa').textContent=sub(s);await au.play()}
+  catch(e){$('pa').textContent=au.src?'Tap ▶ to play':'Could not load this song'}
+  if('mediaSession' in navigator){
+    navigator.mediaSession.metadata=new MediaMetadata({title:s.title||'',artist:sub(s)||'OurMusic',artwork:okCover(s.cover)?[{src:s.cover,sizes:'480x480',type:'image/jpeg'}]:[]});
+    navigator.mediaSession.setActionHandler('play',()=>au.play());navigator.mediaSession.setActionHandler('pause',()=>au.pause());
+    navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));
+  }
+}
+const step=d=>{if(songs.length)play((idx+d+songs.length)%songs.length)};
+const big=v=>{$('pl').classList.toggle('big',v);document.body.style.overflow=v?'hidden':''};
+$('pc').onclick=$('mt').onclick=()=>big(true);$('cl').onclick=()=>big(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')big(false)});
+$('pp').onclick=()=>{if(!au.src)return;au.paused?au.play():au.pause()};
+$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+au.onplay=au.onpause=()=>{$('pp').textContent=au.paused?'▶':'⏸';$('pl').classList.toggle('playing',!au.paused);render()};
+au.onended=()=>step(1);
+au.ontimeupdate=()=>{$('ct').textContent=tm(au.currentTime);if(au.duration){$('dt').textContent=tm(au.duration);$('sk').value=Math.round(au.currentTime/au.duration*1000)}};
+$('sk').oninput=()=>{if(au.duration)au.currentTime=$('sk').value/1000*au.duration};
+
+/* ---- owner ---- */
+onAuthStateChanged(auth,u=>{isOwner=!!(u&&u.email===OWNER&&u.emailVerified);$('panel').classList.toggle('hide',!isOwner);$('ob').textContent=u?'Sign out':'Owner login';render()});
+$('ob').onclick=()=>{auth.currentUser?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(()=>{})};
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+function shrink(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);img.onerror=()=>rej(new Error('bad image'));
+  img.onload=()=>{const k=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};
+  img.src=u})}
+$('ub').onclick=async()=>{
+  if(!isOwner)return;
+  const f=$('af').files[0],c=$('cf').files[0],s=$('us'),b=$('ub');
+  if(!f||!$('f_title').value.trim()){s.textContent='Choose an audio file and type the song name.';return}
+  if(!/^audio\//.test(f.type)){s.textContent='Please choose an audio file.';return}
+  if(f.size>10*1024*1024){s.textContent='Audio is larger than 10 MB.';return}
+  b.disabled=true;
+  try{
+    const id=doc(collection(db,'songs')).id,data={cover:'',mime:f.type,url:'',path:'',parts:0,createdAt:serverTimestamp()};
+    F.forEach(([k])=>{data[k]=$('f_'+k).value.trim()});data.artist=data.singers;
+    if(c){s.textContent='Preparing thumbnail…';data.cover=await shrink(c)}
+    if(USE_STORAGE){
+      s.textContent='Uploading…';data.path='songs/'+id;await uploadBytes(ref(st,data.path),f,{contentType:f.type});data.url=await getDownloadURL(ref(st,data.path));
+    }else{
+      const n=Math.ceil(f.size/CH);data.parts=n;
+      for(let k=0;k<n;k++){s.textContent='Uploading… '+(k+1)+' / '+n;
+        await setDoc(doc(db,'songs',id,'parts',String(k).padStart(4,'0')),{i:k,d:await b64(f.slice(k*CH,(k+1)*CH))})}
+    }
+    await setDoc(doc(db,'songs',id),data);
+    $('af').value='';$('cf').value='';F.forEach(([k])=>{$('f_'+k).value=''});s.textContent='Uploaded ✓';
+  }catch(e){s.textContent='Could not upload. Check that you are signed in as owner and the Firebase rules are updated.'}
+  b.disabled=false;
+};
+async function del(s){
+  if(!confirm('Delete this song?'))return;
+  try{
+    const q=await getDocs(collection(db,'songs',s.id,'parts'));for(const d of q.docs)await deleteDoc(d.ref);
+    await deleteDoc(doc(db,'songs',s.id));if(s.path)deleteObject(ref(st,s.path)).catch(()=>{});
+    if(songs[idx]&&songs[idx].id===s.id){au.pause();big(false);$('pl').classList.add('hide')}
+  }catch(e){alert('Could not delete.')}
+}
+</script>
+</body>
+</html>

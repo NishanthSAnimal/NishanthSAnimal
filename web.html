@@ -120,6 +120,10 @@ button.btn{font-family:inherit;cursor:pointer;font-size:15px}.sm{padding:9px 16p
 .qrb{background:#fff;border-radius:16px;padding:18px;text-align:center;color:#333;font-size:13px}.qrb div{margin-bottom:8px}
 select.nb{background:var(--bg)}
 .hide{display:none!important}
+.jw{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:22px 18px;text-align:center}
+.js{display:flex;justify-content:center;gap:clamp(14px,6vw,40px);margin:14px 0 18px;flex-wrap:wrap}
+.js b{display:block;font-size:26px;color:var(--head);line-height:1.2}
+.js span{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -146,7 +150,16 @@ select.nb{background:var(--bg)}
 </section>
 
 <section id="know" class="reveal">
-<div class="btns"><a class="btn p" href="cinema.html" data-i="h_know">Things You Must Know</a></div>
+<div class="btns"><a class="btn p" href="cinema.html" data-i="h_know">Things You Must Know</a> <a class="btn p" href="music.html">🎵 OurMusic</a></div>
+</section>
+
+<section id="join" class="reveal">
+<div class="jw">
+<h2>Join The Web</h2>
+<div class="js"><div><b id="jd">–</b><span>Today</span></div><div><b id="jt">–</b><span>Total visitors</span></div><div><b id="jm">–</b><span>Members</span></div></div>
+<button class="btn p" id="jb" type="button">Join The Web</button>
+<p id="jx" style="color:var(--muted);font-size:13px;margin:10px 0 0"></p>
+</div>
 </section>
 
 <section class="reveal">
@@ -501,6 +514,33 @@ if(firebaseConfig.apiKey.indexOf('PASTE')===0){
     catch(e){cb.innerHTML=H+'<div class="msg" id="lm"></div>';lm('Could not load chat. Please refresh.')}
   });
 }
+</script>
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,setDoc,onSnapshot,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=getApps().length?getApp():initializeApp({apiKey:"AIzaSyCqmmkFLoiklxYxWyDn7AON_ozQL-OTrMo",authDomain:"nishanth-portfolio-d6b18.firebaseapp.com",projectId:"nishanth-portfolio-d6b18",storageBucket:"nishanth-portfolio-d6b18.firebasestorage.app",messagingSenderId:"741180238517",appId:"1:741180238517:web:888701943dfab8d67c2cfc"});
+const db=getFirestore(app),$=id=>document.getElementById(id);
+const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=v=>(typeof v==='number'?v:0).toLocaleString();
+onSnapshot(doc(db,'stats','total'),s=>{$('jt').textContent=num(s.exists()?s.data().count:0)},()=>{});
+onSnapshot(doc(db,'daily',dk()),s=>{$('jd').textContent=num(s.exists()?s.data().count:0)},()=>{});
+onSnapshot(doc(db,'stats','members'),s=>{$('jm').textContent=num(s.exists()?s.data().count:0)},()=>{});
+const K='nsJoined';let member=false;try{member=localStorage.getItem(K)==='1'}catch(e){}
+const ui=()=>{$('jb').textContent=member?'✓ Joined':'Join The Web'};ui();
+$('jb').onclick=async()=>{
+  const x=$('jx');x.textContent='';
+  try{
+    if(member){
+      if(!confirm('Leave the web?'))return;
+      await setDoc(doc(db,'stats','members'),{count:increment(-1)},{merge:true});
+      member=false;try{localStorage.removeItem(K)}catch(e){}
+    }else{
+      await setDoc(doc(db,'stats','members'),{count:increment(1)},{merge:true});
+      member=true;try{localStorage.setItem(K,'1')}catch(e){}
+    }
+    ui();
+  }catch(e){x.textContent='Could not join right now. Please try again.'}
+};
 </script>
 </body>
 </html>
