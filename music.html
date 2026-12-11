@@ -67,7 +67,8 @@ h1{font-size:clamp(28px,8vw,48px);line-height:1.1;margin:14px 0 22px}
 #pl.big .bl{display:inline-flex;align-self:center;align-items:center;justify-content:center;min-height:40px;border-radius:999px}
 .emb{margin-top:30px}.emb h2{font:800 20px Montserrat,sans-serif;color:var(--head);text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px}
 .emb .e{margin-bottom:14px}.emb iframe{display:block;width:100%;border:0;border-radius:14px}.emb iframe.y{aspect-ratio:16/9}
-.emb .e .btn{margin-top:6px}
+.emb .e .btn{margin:6px 6px 0 0}
+.et{display:inline-block;background:var(--head);color:#fff;font:700 14px Montserrat,sans-serif;letter-spacing:.04em;padding:4px 14px;border-radius:999px;margin-bottom:8px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-offset:2px}
 </style>
 </head>
@@ -85,7 +86,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-o
 </div>
 <div class="list" id="list"><p class="empty">Loading…</p></div>
 <div class="emb hide" id="em"><h2>Playlists &amp; Picks</h2><div id="el"></div>
-<div class="panel hide" id="ep"><label for="eu">Add a Spotify or YouTube link</label><input type="text" id="eu" maxlength="300" placeholder="https://open.spotify.com/playlist/…"><button class="btn" id="ea" type="button">Add</button><div class="status" id="es" role="status"></div></div></div>
+<div class="panel hide" id="ep"><label for="en">Name / title (shown above the player)</label><input type="text" id="en" maxlength="80" placeholder="e.g. My favourite Kannada songs">
+<label for="eu">Add a Spotify or YouTube link</label><input type="text" id="eu" maxlength="300" placeholder="https://open.spotify.com/playlist/…"><button class="btn" id="ea" type="button">Add</button><div class="status" id="es" role="status"></div></div></div>
 <div class="own"><button id="ob" type="button">Owner login</button></div>
 </div>
 
@@ -210,22 +212,28 @@ function embedOf(u){
 const saveEm=a=>setDoc(doc(db,'site','musicEmbeds'),{items:a});
 function renderEm(){
   const h=$('el');h.innerHTML='';
-  const list=embeds.map((u,i)=>[embedOf(u),i]).filter(x=>x[0]);
+  const list=embeds.map((it,i)=>[embedOf(it.u),i]).filter(x=>x[0]);
   $('em').classList.toggle('hide',!list.length&&!isOwner);$('ep').classList.toggle('hide',!isOwner);
   list.forEach(([e,i])=>{
     const w=el('div','e'),f=el('iframe',e.h?'':'y');f.src=e.src;f.loading='lazy';f.title='Music player';
     f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.setAttribute('allowfullscreen','');if(e.h)f.height=e.h;
+    if(embeds[i].t)w.appendChild(el('div','et',embeds[i].t));
     w.appendChild(f);
-    if(isOwner){const d=el('button','btn s','Remove');d.type='button';d.onclick=()=>saveEm(embeds.filter((_,k)=>k!==i));w.appendChild(d)}
+    if(isOwner){
+      const n=el('button','btn s','Rename'),d=el('button','btn s','Remove');n.type=d.type='button';
+      n.onclick=()=>{const v=prompt('Name for this player:',embeds[i].t||'');if(v===null)return;saveEm(embeds.map((x,k)=>k===i?{u:x.u,t:v.trim().slice(0,80)}:x))};
+      d.onclick=()=>saveEm(embeds.filter((_,k)=>k!==i));
+      w.appendChild(n);w.appendChild(d);
+    }
     h.appendChild(w);
   });
 }
-onSnapshot(doc(db,'site','musicEmbeds'),q=>{embeds=q.exists()&&Array.isArray(q.data().items)?q.data().items.filter(x=>typeof x==='string').slice(0,12):[];renderEm()},()=>{});
+onSnapshot(doc(db,'site','musicEmbeds'),q=>{embeds=q.exists()&&Array.isArray(q.data().items)?q.data().items.map(x=>typeof x==='string'?{u:x,t:''}:(x&&typeof x.u==='string'?{u:x.u,t:String(x.t||'').slice(0,80)}:null)).filter(Boolean).slice(0,12):[];renderEm()},()=>{});
 $('ea').onclick=async()=>{
   const u=$('eu').value.trim(),s=$('es');
   if(!embedOf(u)){s.textContent='Paste a Spotify or YouTube link (song, album, playlist or video).';return}
   if(embeds.length>=12){s.textContent='You can add up to 12.';return}
-  try{await saveEm(embeds.concat(u));$('eu').value='';s.textContent='Added ✓'}catch(e){s.textContent='Could not save. Sign in as owner.'}
+  try{await saveEm(embeds.concat({u,t:$('en').value.trim().slice(0,80)}));$('eu').value='';$('en').value='';s.textContent='Added ✓'}catch(e){s.textContent='Could not save. Sign in as owner.'}
 };
 
 /* ---- owner ---- */
