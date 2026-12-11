@@ -61,6 +61,13 @@ h1{font-size:clamp(28px,8vw,48px);line-height:1.1;margin:14px 0 22px}
 #pl.big .cr{display:block;margin-top:22px;border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:14px 18px}
 #pl.big .cr h3{font-size:15px;margin:0 0 8px}
 .crd{padding:6px 0}.crd b{display:block}.crd small{color:var(--muted)}
+.lkb{flex:none;min-width:64px;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:16px;font:500 14px 'Poppins',sans-serif;cursor:pointer;padding:0 10px}
+.lkb:hover{border-color:var(--head)}
+.bl{display:none}
+#pl.big .bl{display:inline-flex;align-self:center;align-items:center;justify-content:center;min-height:40px;border-radius:999px}
+.emb{margin-top:30px}.emb h2{font:800 20px Montserrat,sans-serif;color:var(--head);text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px}
+.emb .e{margin-bottom:14px}.emb iframe{display:block;width:100%;border:0;border-radius:14px}.emb iframe.y{aspect-ratio:16/9}
+.emb .e .btn{margin-top:6px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-offset:2px}
 </style>
 </head>
@@ -77,6 +84,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-o
 <div class="status" id="us" role="status"></div>
 </div>
 <div class="list" id="list"><p class="empty">Loading…</p></div>
+<div class="emb hide" id="em"><h2>Playlists &amp; Picks</h2><div id="el"></div>
+<div class="panel hide" id="ep"><label for="eu">Add a Spotify or YouTube link</label><input type="text" id="eu" maxlength="300" placeholder="https://open.spotify.com/playlist/…"><button class="btn" id="ea" type="button">Add</button><div class="status" id="es" role="status"></div></div></div>
 <div class="own"><button id="ob" type="button">Owner login</button></div>
 </div>
 
@@ -85,6 +94,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-o
 <div class="top"><div class="cv" id="pc">🎵</div>
 <div class="meta" id="mt"><b id="pt"></b><small id="pa"></small></div>
 <span class="eq"><i></i><i></i><i></i><i></i></span>
+<button class="lkb bl" id="bl" type="button" aria-label="Like"></button>
 <div class="ctl"><button id="pv" type="button" aria-label="Previous">⏮</button><button id="pp" class="pp" type="button" aria-label="Play or pause">▶</button><button id="nx" type="button" aria-label="Next">⏭</button></div></div>
 <div class="seek"><span id="ct">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" aria-label="Seek"><span id="dt">0:00</span></div>
 <div class="cr" id="cr"></div>
@@ -94,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-o
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,deleteDoc,getDocs,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,getDocs,query,orderBy,limit,onSnapshot,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 const USE_STORAGE=false;   // set true only after you enable Firebase Storage (Blaze plan)
@@ -117,14 +127,18 @@ const eqEl=()=>{const e=el('span','eq');for(let k=0;k<4;k++)e.appendChild(el('i'
 /* ---- list ---- */
 function render(){
   const h=$('list');h.innerHTML='';
-  if(!songs.length){h.appendChild(el('p','empty','No songs yet.'));return}
+  if(!songs.length){h.appendChild(el('p','empty','No songs yet.'));paintBl();return}
+  const m=lkSet();
   songs.forEach((s,i)=>{
     const w=el('div','item'),r=el('button','row'+(i===idx?' on'+(au.paused?'':' playing'):''));r.type='button';
-    const c=el('div','cv');cover(c,s);const t=el('div','t');t.appendChild(el('b',null,s.title||'Untitled'));t.appendChild(el('small',null,sub(s)));
+    const c=el('div','cv');cover(c,s);const t=el('div','t'),p=cnt.p[s.id]||0;
+    t.appendChild(el('b',null,s.title||'Untitled'));t.appendChild(el('small',null,sub(s)+(p?(sub(s)?' · ':'')+p+' plays':'')));
     r.appendChild(c);r.appendChild(t);r.appendChild(i===idx?eqEl():el('span',null,'▶'));r.onclick=()=>play(i);w.appendChild(r);
+    const l=el('button','lkb',(m[s.id]?'❤️ ':'🤍 ')+Math.max(0,cnt.l[s.id]||0));l.type='button';l.setAttribute('aria-label','Like');l.onclick=()=>toggleLike(s.id);w.appendChild(l);
     if(isOwner){const d=el('button','btn s','Delete');d.type='button';d.onclick=()=>del(s);w.appendChild(d)}
     h.appendChild(w);
   });
+  paintBl();
 }
 onSnapshot(query(collection(db,'songs'),orderBy('createdAt','desc'),limit(100)),
   q=>{const cur=songs[idx]&&songs[idx].id;songs=q.docs.map(d=>({id:d.id,...d.data()}));idx=songs.findIndex(s=>s.id===cur);render()},
@@ -146,7 +160,7 @@ function credits(s){
   rows.forEach(r=>{const d=el('div','crd');d.appendChild(el('b',null,r[1]));d.appendChild(el('small',null,r[0]));b.appendChild(d)});
 }
 async function play(i){
-  const s=songs[i];if(!s)return;idx=i;au.pause();
+  const s=songs[i];if(!s)return;idx=i;counted=false;au.pause();
   $('pl').classList.remove('hide');$('pt').textContent=s.title||'Untitled';$('pa').textContent='Loading…';cover($('pc'),s);credits(s);render();
   try{au.src=await srcOf(s);if(idx!==i)return;$('pa').textContent=sub(s);await au.play()}
   catch(e){$('pa').textContent=au.src?'Tap ▶ to play':'Could not load this song'}
@@ -164,11 +178,58 @@ $('pp').onclick=()=>{if(!au.src)return;au.paused?au.play():au.pause()};
 $('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
 au.onplay=au.onpause=()=>{$('pp').textContent=au.paused?'▶':'⏸';$('pl').classList.toggle('playing',!au.paused);render()};
 au.onended=()=>step(1);
-au.ontimeupdate=()=>{$('ct').textContent=tm(au.currentTime);if(au.duration){$('dt').textContent=tm(au.duration);$('sk').value=Math.round(au.currentTime/au.duration*1000)}};
+au.ontimeupdate=()=>{if(!counted&&au.currentTime>=10&&songs[idx]){counted=true;setDoc(CNT,{p:{[songs[idx].id]:increment(1)}},{merge:true}).catch(()=>{})}$('ct').textContent=tm(au.currentTime);if(au.duration){$('dt').textContent=tm(au.duration);$('sk').value=Math.round(au.currentTime/au.duration*1000)}};
 $('sk').oninput=()=>{if(au.duration)au.currentTime=$('sk').value/1000*au.duration};
 
+/* ---- likes and play counts (one shared document, no extra rules needed) ---- */
+const CNT=doc(db,'stats','songs');let cnt={l:{},p:{}},counted=false;
+onSnapshot(CNT,q=>{const d=q.exists()?q.data():{};cnt={l:d.l||{},p:d.p||{}};render()},()=>{});
+const lkSet=()=>{try{return JSON.parse(localStorage.getItem('nsSongLikes')||'{}')}catch(e){return{}}};
+function toggleLike(id){
+  const m=lkSet(),on=!m[id];if(on)m[id]=1;else delete m[id];
+  try{localStorage.setItem('nsSongLikes',JSON.stringify(m))}catch(e){}
+  cnt.l[id]=Math.max(0,(cnt.l[id]||0)+(on?1:-1));render();
+  setDoc(CNT,{l:{[id]:increment(on?1:-1)}},{merge:true}).catch(()=>{});
+}
+function paintBl(){const s=songs[idx],b=$('bl');b.textContent=s?((lkSet()[s.id]?'❤️ ':'🤍 ')+Math.max(0,cnt.l[s.id]||0)+' likes'):''}
+$('bl').onclick=()=>{if(songs[idx])toggleLike(songs[idx].id)};
+
+/* ---- Spotify / YouTube embeds ---- */
+let embeds=[];
+function embedOf(u){
+  u=String(u||'').trim();let m;
+  if(m=u.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,30})/))
+    return {src:'https://open.spotify.com/embed/'+m[1]+'/'+m[2],h:(m[1]==='track'||m[1]==='episode')?152:352};
+  if(/^https:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)\//.test(u)){
+    const l=u.match(/[?&]list=([\w-]{10,50})/),v=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/)([\w-]{11})/);
+    if(v)return {src:'https://www.youtube.com/embed/'+v[1]+(l?'?list='+l[1]:''),h:0};
+    if(l)return {src:'https://www.youtube.com/embed/videoseries?list='+l[1],h:0};
+  }
+  return null;
+}
+const saveEm=a=>setDoc(doc(db,'site','musicEmbeds'),{items:a});
+function renderEm(){
+  const h=$('el');h.innerHTML='';
+  const list=embeds.map((u,i)=>[embedOf(u),i]).filter(x=>x[0]);
+  $('em').classList.toggle('hide',!list.length&&!isOwner);$('ep').classList.toggle('hide',!isOwner);
+  list.forEach(([e,i])=>{
+    const w=el('div','e'),f=el('iframe',e.h?'':'y');f.src=e.src;f.loading='lazy';f.title='Music player';
+    f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.setAttribute('allowfullscreen','');if(e.h)f.height=e.h;
+    w.appendChild(f);
+    if(isOwner){const d=el('button','btn s','Remove');d.type='button';d.onclick=()=>saveEm(embeds.filter((_,k)=>k!==i));w.appendChild(d)}
+    h.appendChild(w);
+  });
+}
+onSnapshot(doc(db,'site','musicEmbeds'),q=>{embeds=q.exists()&&Array.isArray(q.data().items)?q.data().items.filter(x=>typeof x==='string').slice(0,12):[];renderEm()},()=>{});
+$('ea').onclick=async()=>{
+  const u=$('eu').value.trim(),s=$('es');
+  if(!embedOf(u)){s.textContent='Paste a Spotify or YouTube link (song, album, playlist or video).';return}
+  if(embeds.length>=12){s.textContent='You can add up to 12.';return}
+  try{await saveEm(embeds.concat(u));$('eu').value='';s.textContent='Added ✓'}catch(e){s.textContent='Could not save. Sign in as owner.'}
+};
+
 /* ---- owner ---- */
-onAuthStateChanged(auth,u=>{isOwner=!!(u&&u.email===OWNER&&u.emailVerified);$('panel').classList.toggle('hide',!isOwner);$('ob').textContent=u?'Sign out':'Owner login';render()});
+onAuthStateChanged(auth,u=>{isOwner=!!(u&&u.email===OWNER&&u.emailVerified);$('panel').classList.toggle('hide',!isOwner);$('ob').textContent=u?'Sign out':'Owner login';render();renderEm()});
 $('ob').onclick=()=>{auth.currentUser?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(()=>{})};
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 function shrink(file){return new Promise((res,rej)=>{
